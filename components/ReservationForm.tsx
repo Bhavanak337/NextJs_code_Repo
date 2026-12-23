@@ -1,21 +1,20 @@
 "use client";
 import React, { useRef, useState, useEffect } from "react";
 
-const todayDateString = () => {
-  const today = new Date();
-  const yyyy = today.getFullYear();
-  const mm = String(today.getMonth() + 1).padStart(2, "0");
-  const dd = String(today.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-};
-
 const ReservationForm: React.FC = () => {
   const formRef = useRef<HTMLFormElement>(null);
-  const [status, setStatus] = useState<{ type: "success" | "error" | null; message: string }>({ type: null, message: "" });
-  const [minDate, setMinDate] = useState<string>(todayDateString());
+  const dateRef = useRef<HTMLInputElement>(null);
+  const [formStatus, setFormStatus] = useState<{ type: "success" | "error" | null; message: string }>({ type: null, message: "" });
 
   useEffect(() => {
-    setMinDate(todayDateString());
+    // Set min date to today
+    if (dateRef.current) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate());
+      dateRef.current.min = `${yyyy}-${mm}-${dd}`;
+    }
   }, []);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -23,62 +22,56 @@ const ReservationForm: React.FC = () => {
     const form = formRef.current;
     if (!form) return;
     if (!form.reportValidity()) {
-      setStatus({ type: "error", message: "Please fill out all required fields correctly." });
+      setFormStatus({ type: "error", message: "Please complete all required fields." });
       return;
     }
-    setStatus({ type: "success", message: "Reservation requested! We'll be in touch soon." });
+    const formData = new FormData(form);
+    const name = formData.get("name") as string;
+    setFormStatus({ type: "success", message: `Thanks, ${name}. Your reservation request is ready.` });
     form.reset();
   };
 
   return (
-    <section id="reserve" className="section reservation-section" aria-labelledby="reserve-heading">
-      <h2 id="reserve-heading">Reserve a table</h2>
+    <section id="reserve" className="section reservation-section">
+      <h2>Reserve a table</h2>
       <form
-        ref={formRef}
-        className="reservation-form"
         id="reservation-form"
+        className="reservation-form"
+        ref={formRef}
         onSubmit={handleSubmit}
         noValidate
-        aria-live="polite"
+        aria-label="Reservation form"
       >
-        <label htmlFor="reservation-name">
+        <label>
           Name
-          <input
-            id="reservation-name"
-            name="name"
-            type="text"
-            minLength={2}
-            required
-            placeholder="Your name"
-            autoComplete="name"
-          />
+          <input name="name" type="text" required placeholder="Your name" />
         </label>
-        <label htmlFor="reservation-email">
+        <label>
           Email
-          <input
-            id="reservation-email"
-            name="email"
-            type="email"
-            required
-            placeholder="<EMAIL_ADDRESS_1>"
-            autoComplete="email"
-          />
+          <input name="email" type="email" required placeholder="<EMAIL_ADDRESS_1>" />
         </label>
-        <label htmlFor="reservation-date">
+        <label>
           Date
-          <input
-            id="reservation-date"
-            name="date"
-            type="date"
-            required
-            min={minDate}
-          />
+          <input name="date" type="date" required ref={dateRef} />
         </label>
-        <label htmlFor="reservation-guests">
-          Guests
-          <select id="reservation-guests" name="guests" required defaultValue="">
+        <label>
+          Time
+          <select name="time" required defaultValue="">
             <option value="" disabled>
-              Select guests
+              Select time
+            </option>
+            <option value="08:00">08:00</option>
+            <option value="09:00">09:00</option>
+            <option value="10:00">10:00</option>
+            <option value="11:00">11:00</option>
+            <option value="12:00">12:00</option>
+          </select>
+        </label>
+        <label>
+          Guests
+          <select name="guests" required defaultValue="">
+            <option value="" disabled>
+              Number of guests
             </option>
             <option value="1">1</option>
             <option value="2">2</option>
@@ -91,13 +84,13 @@ const ReservationForm: React.FC = () => {
         <button type="submit" className="button">
           Request reservation
         </button>
-        <span
+        <div
           id="form-status"
-          className={status.type ? status.type : undefined}
+          className={formStatus.type ? formStatus.type : undefined}
           aria-live="polite"
         >
-          {status.message}
-        </span>
+          {formStatus.message}
+        </div>
       </form>
     </section>
   );
