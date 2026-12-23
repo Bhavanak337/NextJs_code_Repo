@@ -8,19 +8,19 @@ const navLinks = [
 ];
 
 const Navigation: React.FC = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const navRef = useRef<HTMLUListElement>(null);
 
-  // Close menu on navigation link click (mobile)
+  // Close nav on link click (mobile)
   const handleNavLinkClick = () => {
-    setMenuOpen(false);
+    setNavOpen(false);
   };
 
-  // Close menu on resize above mobile breakpoint
+  // Close nav on resize if desktop
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth > 760) {
-        setMenuOpen(false);
+        setNavOpen(false);
       }
     };
     window.addEventListener("resize", handleResize);
@@ -28,28 +28,30 @@ const Navigation: React.FC = () => {
   }, []);
 
   return (
-    <nav aria-label="Primary" className="primary-nav-wrapper">
+    <nav aria-label="Primary" className="primary-nav-container">
       <button
         className="menu-toggle"
         aria-controls="primary-nav"
-        aria-expanded={menuOpen}
+        aria-expanded={navOpen}
         aria-label="Toggle navigation"
-        onClick={() => setMenuOpen((open) => !open)}
+        onClick={() => setNavOpen((open) => !open)}
         type="button"
       >
         <span aria-hidden="true">☰</span>
       </button>
       <ul
         id="primary-nav"
-        className={`primary-nav${menuOpen ? " is-open" : ""}`}
+        className={`primary-nav${navOpen ? " is-open" : ""}`}
         ref={navRef}
       >
+        <li>
+          <a href="#home" onClick={handleNavLinkClick} className="brand-link">
+            Café Aurelia
+          </a>
+        </li>
         {navLinks.map((link) => (
           <li key={link.href}>
-            <a
-              href={link.href}
-              onClick={handleNavLinkClick}
-            >
+            <a href={link.href} onClick={handleNavLinkClick}>
               {link.label}
             </a>
           </li>
