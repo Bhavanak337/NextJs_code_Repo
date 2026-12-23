@@ -5,13 +5,11 @@ interface MenuCardProps {
   description: string;
 }
 
-const MenuCard: React.FC<MenuCardProps> = ({ title, description }) => {
-  return (
-    <article className="menu-card">
-      <h3>{title}</h3>
-      <p>{description}</p>
-    </article>
-  );
-};
+const MenuCard: React.FC<MenuCardProps> = ({ title, description }) => (
+  <article className="menu-card">
+    <h3>{title}</h3>
+    <p>{description}</p>
+  </article>
+);
 
 export default MenuCard;
